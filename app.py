@@ -141,42 +141,39 @@ st.markdown("Test and verify how different algorithms score the similarity betwe
 col1, col2 = st.columns(2)
 
 with col1:
-    name1 = st.text_input("Enter Name 1 (e.g. Database Name)", "Ramesh Kumar")
+    name1 = st.text_input("Enter Name 1 (e.g. Database Name)")
 
 with col2:
-    name2 = st.text_input("Enter Name 2 (e.g. Input Name)", "Ramesh Kmura")
+    name2 = st.text_input("Enter Name 2 (e.g. Input Name)")
 
 threshold = st.slider("Verification Threshold (%)", 0, 100, 60) / 100.0
 
 if st.button("Compare Names", type="primary"):
-    st.divider()
-    
-    # Calculate Scores
-    lev_score = StringMatcher.get_levenshtein_score(name1, name2)
-    jaro_score = StringMatcher.get_jaro_winkler_score(name1, name2)
-    cosine_score = StringMatcher.get_cosine_similarity(name1, name2)
-    custom_score, debug_df = StringMatcher.get_custom_score(name1, name2, debug=True)
-
-    # Display ResultsGrid
-    c1, c2, c3, c4 = st.columns(4)
-    
-    def display_metric(col, label, score):
-        status = "✅" if score >= threshold else "❌"
-        col.metric(label=label, value=f"{score*100:.2f}%", delta=status)
-
-    display_metric(c1, "Levenshtein", lev_score)
-    display_metric(c2, "Jaro-Winkler", jaro_score)
-    display_metric(c3, "Cosine (Words)", cosine_score)
-    display_metric(c4, "Custom Algo", custom_score)
-
-    st.divider()
-
-    # Verification Result (Based on Custom Algo)
-    is_verified = custom_score >= threshold
-    if is_verified:
-        st.success(f"### ✅ Verification Result: VERIFIED (Score: {custom_score*100:.2f}%)")
+    if not name1 or not name2:
+        st.warning("Please enter both names to compare.")
     else:
-        st.error(f"### ❌ Verification Result: NOT MATCHED (Score: {custom_score*100:.2f}%)")
+        st.divider()
+        
+        # Calculate Scores
+        lev_score = StringMatcher.get_levenshtein_score(name1, name2)
+        jaro_score = StringMatcher.get_jaro_winkler_score(name1, name2)
+        cosine_score = StringMatcher.get_cosine_similarity(name1, name2)
+        custom_score, debug_df = StringMatcher.get_custom_score(name1, name2, debug=True)
+    
+        # Display ResultsGrid
+        c1, c2, c3, c4 = st.columns(4)
+        
+        def display_metric(col, label, score):
+            status = "✅ Verified" if score >= threshold else "❌ Not Verified"
+            col.metric(label=label, value=f"{score*100:.2f}%", delta=status)
+    
+        display_metric(c1, "Levenshtein", lev_score)
+        display_metric(c2, "Jaro-Winkler", jaro_score)
+        display_metric(c3, "Cosine (Words)", cosine_score)
+        display_metric(c4, "Custom Algo", custom_score)
+    
+        st.divider()
+    
     
     # --- Detailed Explanations ---
     st.subheader("📝 Algorithm Details")
